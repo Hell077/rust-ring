@@ -6,7 +6,7 @@
 
 Rust Ring es un menú radial gratuito para trabajar con archivos en **macOS, Windows y Linux**. Procesa los archivos en tu equipo y se distribuye con licencia MIT.
 
-![Menús de herramientas y formatos de imagen en macOS](assets/demo.gif)
+![Menús de herramientas y formatos de imagen en macOS](assets/demo.en.gif)
 
 La demostración muestra la interfaz de macOS en inglés con movimientos programados del puntero. En Windows y Linux el menú aparece en una ventana independiente.
 

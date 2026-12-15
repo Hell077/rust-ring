@@ -11,7 +11,7 @@ cp locales/ui.tsv target/release/ui.tsv
 if [[ $# == 0 ]]; then set -- en ru; fi
 for lang in "$@"; do
   case "$lang" in
-    en) output=assets/demo.gif ;;
+    en) output=assets/demo.en.gif ;;
     ru) output=assets/demo.ru.gif ;;
     *) echo "Usage: $0 [en] [ru]" >&2; exit 1 ;;
   esac
