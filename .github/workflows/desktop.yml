@@ -1,0 +1,48 @@
+name: Desktop
+on:
+  push:
+    paths-ignore: ['**.md', 'assets/*.gif', 'tools/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y zip unzip libxkbcommon-dev libwayland-dev xvfb
+      - if: runner.os != 'macOS'
+        run: cargo build --release --locked
+      - run: cargo test --release --locked
+      - if: runner.os == 'macOS'
+        run: |
+          ./build.sh
+          swiftc native/Documents.swift tests/docs.swift -o target/docs
+          target/docs
+          mkdir dist
+          cp "target/Rust Ring.zip" dist/
+      - if: runner.os == 'Linux'
+        run: |
+          mkdir dist
+          tar -czf dist/rust-ring-linux-x64.tar.gz -C target/release rust-ring -C "$GITHUB_WORKSPACE" README.md LICENSE assets/icon.png
+          xvfb-run -a bash -ec 'target/release/rust-ring & pid=$!; sleep 5; kill -0 "$pid"; kill "$pid"'
+      - if: runner.os == 'Windows'
+        run: |
+          New-Item -ItemType Directory dist
+          Copy-Item target/release/rust-ring.exe,README.md,LICENSE dist/
+          $app = Start-Process target/release/rust-ring.exe -PassThru
+          Start-Sleep -Seconds 5
+          if ($app.HasExited) { throw "Application exited during startup" }
+          Stop-Process -Id $app.Id
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rust-Ring-${{ runner.os }}-${{ runner.arch }}
+          path: dist/
+          if-no-files-found: error
