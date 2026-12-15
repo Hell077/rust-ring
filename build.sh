@@ -5,13 +5,22 @@ export MACOSX_DEPLOYMENT_TARGET=14.0
 cargo build --release
 app="target/Rust Ring.app"
 bin="$app/Contents/MacOS"
-mkdir -p "$bin"
+mkdir -p "$bin" "$app/Contents/Resources" target/Ring.iconset
+for size in 16 32 128 256 512; do
+  for scale in 1 2; do
+    suffix=""
+    if [[ $scale == 2 ]]; then suffix="@2x"; fi
+    sips -z $((size*scale)) $((size*scale)) assets/icon.png --out "target/Ring.iconset/icon_${size}x${size}${suffix}.png" >/dev/null
+  done
+done
+iconutil -c icns target/Ring.iconset -o "$app/Contents/Resources/Ring.icns"
 cp target/release/rust-ring "$bin/"
 swiftc -swift-version 5 -O native/*.swift -o "$bin/RustRing"
 cat > "$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
+<key>CFBundleIconFile</key><string>Ring.icns</string>
 <key>CFBundleIdentifier</key><string>local.rustring.desktop</string>
 <key>CFBundleName</key><string>Rust Ring</string>
 <key>CFBundleExecutable</key><string>RustRing</string>
