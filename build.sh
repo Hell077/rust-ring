@@ -56,6 +56,7 @@ if [[ ${1:-} == open ]]; then open "$app"; fi
 dist="target/Rust Ring"
 mkdir -p "$dist"
 ditto "$app" "$dist/Rust Ring.app"
+rm -f "$dist/README.en.md"
 cp Install.command README*.md LICENSE "$dist/"
 mkdir -p "$dist/assets"
 cp assets/icon.png assets/demo.gif "$dist/assets/"

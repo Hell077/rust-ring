@@ -2,48 +2,48 @@
 
 # Rust Ring
 
-**Русский** · [English](README.en.md) · [Español](README.es.md)
+**English** · [Русский](README.ru.md) · [Español](README.es.md)
 
-Бесплатное радиальное меню для работы с файлами на **macOS, Windows и Linux**. Обработка идёт локально. Код распространяется под лицензией MIT.
+Rust Ring is a free radial file menu for **macOS, Windows and Linux**. It processes files locally and is available under the MIT license.
 
-![Быстрые инструменты и выбор формата изображения на macOS](assets/demo.gif)
+![Opening the tools and image format menus on macOS](assets/demo.gif)
 
-*Демонстрация меню macOS. Указатель движется по заданному сценарию. На Windows и Linux меню находится внутри отдельного окна.*
+The demo shows the macOS interface in Russian with a scripted pointer. Windows and Linux use a separate window.
 
-## Язык приложения
+## Language
 
-При первом запуске Rust Ring использует основной язык системы. Поддерживаются русский, английский и испанский, включая региональные варианты. Для остальных языков используется английский.
+On first launch, Rust Ring follows your primary system language. It supports English, Russian and Spanish, including regional variants. Other languages fall back to English.
 
-- **macOS** — нажмите значок Rust Ring в строке меню и выберите **Настройки → Язык**.
-- **Windows и Linux** — откройте **Настройки → Язык** в верхней части окна.
+- **macOS** — click the Rust Ring menu bar icon and choose **Settings → Language**.
+- **Windows and Linux** — open **Settings → Language** at the top of the window.
 
-Если меню на английском, выберите **Settings → Language → Русский**. На испанском это **Ajustes → Idioma → Русский**. Интерфейс меняется сразу. Выбор сохраняется после перезапуска. Пункт **Как в системе** возвращает автоматический выбор. Системные диалоги и сообщения внешних программ могут использовать собственный язык.
+If the menu is in Russian, choose **Настройки → Язык → English**. In Spanish, choose **Ajustes → Idioma → English**. The change takes effect immediately and persists between sessions. Choose **System default** to follow the system again. System dialogs and third-party tools may use their own language.
 
-## Выбор версии
+## Choose a version
 
-| Возможность | macOS 14+ | Windows и Linux |
+| Feature | macOS 14+ | Windows and Linux |
 | --- | --- | --- |
-| Меню | В строке меню, вызов под курсором | Окно с секторами и панелью команд |
-| Ввод | ⌥ при перетаскивании, выбор в меню | Перетаскивание в окно, диалог выбора, пути в аргументах |
-| Фото, видео, аудио, документы | ImageMagick, FFmpeg, LibreOffice | Те же программы |
-| PDF | PDFKit и Vision | qpdf и Poppler |
-| Сохранение | Просмотр и подтверждение | Сразу в папку первого файла, с уникальным именем |
-| Файловые операции | Полка, сортировка, перенос, копирование, ZIP | Копирование, дубликат, имя, путь, ZIP |
-| Системные инструменты, история буфера, OCR, удаление фона | Есть | Пока отсутствуют |
+| Menu | Menu bar and radial menu under the pointer | Window with a wheel and command panel |
+| Input | Hold ⌥ during a drag or select files from the menu | Drop files, use the file picker or pass paths as arguments |
+| Images, media and documents | ImageMagick, FFmpeg and LibreOffice | Same tools |
+| PDF | PDFKit and Vision | qpdf and Poppler |
+| Output | Preview and confirm | Unique names in the first file’s folder |
+| Files | Shelf, sorting, moving, copying and ZIP | Copy, duplicate, name, path and ZIP |
+| System tools, clipboard history, OCR and background removal | Available | Unavailable |
 
-В основе приложения лежит Rust. На macOS интерфейс и системные функции используют Swift и AppKit, на Windows и Linux интерфейс написан на Rust с egui. Мобильных версий нет.
+The core uses Rust. The macOS interface uses Swift and AppKit. Windows and Linux use Rust and egui. There are no mobile builds.
 
-## Установка
+## Installation
 
-Готовые сборки доступны после успешного запуска [Desktop в GitHub Actions](https://github.com/Hell077/rust-ring/actions/workflows/desktop.yml). Войдите в GitHub, откройте успешный запуск и скачайте архив своей системы из Artifacts. Распакуйте его. Внешние конвертеры устанавливаются отдельно.
+Sign in to GitHub and open a successful [Desktop build](https://github.com/Hell077/rust-ring/actions/workflows/desktop.yml). Download the artifact for your system and extract it. Install external tools separately.
 
 ### Windows x64
 
-Запустите `rust-ring.exe`. Для дополнительных операций установите FFmpeg с ffprobe, ImageMagick 7, qpdf, Poppler и 7-Zip. Команды `ffmpeg`, `ffprobe`, `magick`, `qpdf`, `pdftotext`, `pdftoppm` и `7z` должны быть доступны в PATH. LibreOffice ищется в стандартной папке Program Files или в PATH. После изменения PATH перезапустите приложение.
+Run `rust-ring.exe`. For conversions and archives, install FFmpeg with ffprobe, ImageMagick 7, qpdf, Poppler and 7-Zip. Make sure `ffmpeg`, `ffprobe`, `magick`, `qpdf`, `pdftotext`, `pdftoppm` and `7z` are on PATH. Rust Ring looks for LibreOffice in Program Files or on PATH. Restart the app after changing PATH.
 
 ### Linux x64
 
-Сборка рассчитана на Ubuntu 24.04 с графическим сеансом X11 или Wayland. Из каталога с распакованным архивом выполните:
+The build targets Ubuntu 24.04 with X11 or Wayland. In the extracted directory, run
 
 ```sh
 tar xzf rust-ring-linux-x64.tar.gz
@@ -51,39 +51,39 @@ sudo apt install libxkbcommon-x11-0 libegl1 libgl1 libgl1-mesa-dri ffmpeg libreo
 ./rust-ring
 ```
 
-Для фото требуется ImageMagick 7 с командой `magick`. Для диалогов выбора файлов нужен работающий XDG Desktop Portal. На других дистрибутивах приложение можно собрать командой `cargo build --release --locked` и запустить `./target/release/rust-ring`.
+Image processing requires ImageMagick 7 with the `magick` command. File pickers require XDG Desktop Portal. On other distributions, build with `cargo build --release --locked` and run `./target/release/rust-ring`.
 
 ### macOS
 
-Распакуйте Rust Ring.zip и откройте Install.command двойным щелчком. Он скопирует Rust Ring.app в ~/Applications и запустит его. Можно просто перенести Rust Ring.app в «Программы». При обновлении закройте предыдущую версию и замените её вручную. Сборка подписана локально, без нотариального заверения Apple. На другом Mac Gatekeeper может ограничить запуск. Можно собрать из исходников.
+Extract Rust Ring.zip. Double-click Install.command to copy the app to ~/Applications and launch it, or drag Rust Ring.app to Applications. Quit before replacing an older version. The local build uses an ad hoc signature without Apple notarization. If Gatekeeper blocks it, you can build from source.
 
-Для фото и мультимедиа установите через Homebrew `brew install imagemagick ffmpeg`. Для офисных документов нужен LibreOffice в /Applications. Эти программы в ZIP не входят. PDFKit, Vision и системные команды работают без них. При первом обращении к снимкам экрана, автоматизации или управлению клавиатурой macOS может запросить разрешение. Отказ повлияет на соответствующую команду.
+Use `brew install imagemagick ffmpeg` for images and media. Install LibreOffice in /Applications for office documents. These tools are separate downloads. PDFKit, Vision and system commands work independently. macOS may request permission for screen capture, automation or keyboard control. Denying permission affects the corresponding command.
 
-## Первые шаги на macOS
+## Using Rust Ring on macOS
 
-- Нажмите ⌥⌘ и выберите сектор. Чтобы закрыть меню, щёлкните в центре.
-- Начните перетаскивать файл в Finder, нажмите ⌥ и отпустите файл над сектором. Другой способ — «Выбрать файлы» у значка Rust Ring в строке меню. Можно открыть файлы через Finder → «Открыть в программе».
-- Во время обработки в правом нижнем углу появляется индикатор. Проценты учитывают позицию кодирования, страницы или число файлов. Знак ≈ обозначает прогноз оставшегося времени по средней скорости. Если прогресс измерить нельзя, отображается прошедшее время.
-- Перед сохранением проверьте размер и откройте «Просмотр». Копии сохраняются рядом с исходниками. Обработка нескольких файлов запускается последовательно. При склейке проверьте показанный порядок.
-- Для отмены перемещения, сортировки, переименования или копирования выберите «Отменить изменения файлов» в строке меню. Доступна одна последняя операция до выхода. Копии переносятся в Корзину. Пустые папки после сортировки остаются.
-- В строке меню настраиваются вид, цвет, плотность, запуск при входе и история буфера. История выключена по умолчанию. После включения до 50 записей хранятся в памяти, включая потенциально конфиденциальные данные. Закрепление действует до выхода. Очередь возвращает следующий элемент в буфер вручную. Полка отдельно сохраняет пути между запусками.
-- Чтобы удалить Rust Ring, отключите запуск при входе, выйдите из приложения и перенесите его в Корзину.
+- Press ⌥⌘ and choose a sector. Click the center to dismiss the menu.
+- Drag a file in Finder, press ⌥ and drop it on a sector. You can also use **Choose files…** in the menu bar or **Open With** in Finder.
+- The lower-right progress panel tracks encoding position, pages or files. The ≈ symbol marks estimated remaining time based on average speed. When progress is unknown, the panel shows elapsed time.
+- Check the size and choose **Preview** before saving. Copies appear beside the originals. Batches run sequentially. Check the order before joining files.
+- **Undo file changes** reverses the last move, sort, rename or copy during the current session. Copies go to Trash. Empty folders created during sorting remain.
+- The menu bar controls style, color, opacity, login launch and clipboard history. History is off by default. When enabled, it keeps up to 50 entries in memory, potentially including sensitive content. Pins expire on quit. Advance the queue manually. The shelf stores paths between launches.
+- To uninstall, disable **Open at login**, quit and move Rust Ring to Trash.
 
-## Возможности и ограничения macOS
+## macOS features and limits
 
-| Раздел | Возможности и границы |
+| Area | Details |
 | --- | --- |
-| Фото | Конвертация, сжатие JPEG, размеры, кадрирование, фон, коллаж, эффекты, QR и OCR. Маска закрывает весь распознанный текст и лица. Обязательно проверьте результат перед публикацией. |
-| Видео и звук | Форматы, фрагменты, склейка, скорость, извлечение кадров и звука, GIF. Для склейки нужны совместимые потоки, одинаковые размеры кадра и наличие звука у всех клипов или ни у одного. Лимит МБ задаёт ориентир для битрейта. |
-| PDF | Сборка из фото, объединение, извлечение и перестановка страниц по списку, поворот, нумерация, сжатие, пароль, экспорт изображений и текста. Поисковый слой зависит от OCR PDFKit. DOCX содержит извлечённый текст без исходной вёрстки. Экспорта таблиц PDF в Excel нет. Для подписи и разметки открывается копия в «Просмотре». |
-| Файлы | ZIP, AirDrop, полка, сортировка, перемещение, копирование, переименование, Terminal, Finder, Quick Look. Для приложений проверяются несколько каталогов по идентификатору пакета. Изучите список перед удалением. Глубокого поиска остатков нет. |
-| Система | Снимки, пипетка, тёмная тема, Mission Control, звук, экран блокировки, управление Music и Spotify. Фокус скрывает другие приложения. Бодрствование использует caffeinate и не предотвращает сон при закрытии крышки. |
+| Photos | Convert, compress JPEGs, resize, crop, edit backgrounds, create collages, apply effects, read QR codes and recognize text. Masking covers detected text and faces. Review the result before sharing. |
+| Video and audio | Convert, trim, join, change speed, extract frames or audio and make GIFs. Joining requires compatible streams, equal frame dimensions and consistent audio presence. Target size guides bitrate and can vary. |
+| PDF | Create from photos, merge, extract, reorder, rotate, number, compress, protect and export images or text. Searchability depends on PDFKit OCR. DOCX preserves extracted text without layout. PDF tables cannot be exported to Excel. Signing and markup open a copy in Preview. |
+| Files | ZIP, AirDrop, shelf, sorting, moving, copying, renaming, Terminal, Finder and Quick Look. Uninstall checks selected directories by bundle ID. Review the list before deleting. Some files may remain. |
+| System | Screenshots, color picker, dark mode, Mission Control, sound, screen lock, Music and Spotify. Focus hides other apps. Stay awake uses caffeinate and cannot keep a closed laptop awake. |
 
-Нет блокировки клавиатуры для чистки, размытия окон, плавающего плеера с текстами песен, полного графического редактора и всех эффектов оригинала. У части команд действие зависит от версии macOS, разрешений, формата документа и доступных кодеков.
+Keyboard cleaning lock, window blur, a floating lyrics player and a full graphical editor are unavailable. Commands depend on OS version, permissions, formats and codecs.
 
-## Сборка и проверка на macOS
+## Building and testing on macOS
 
-Из корня проекта с установленными Rust и Xcode Command Line Tools выполните:
+Install Rust and Xcode Command Line Tools. From the project root, run
 
 ```sh
 ./build.sh
@@ -93,7 +93,4 @@ swiftc native/Documents.swift tests/docs.swift -o target/docs && target/docs
 "target/Rust Ring.app/Contents/MacOS/RustRing" --smoke
 ```
 
-Сборка создаёт target/Rust Ring.app и target/Rust Ring.zip. Для сборки с запуском используйте `cargo run`. Тесты мультимедиа требуют Python 3, ImageMagick и FFmpeg. Они создают временные файлы и проверяют результаты без пользовательских данных.
-
-
-Для повторной генерации GIF на Mac запустите `./tools/demo.sh`. Нужны Swift, Rust, FFmpeg и ImageMagick. Скрипт рисует кадры из представления Wheel и не записывает рабочий стол.
+The build creates target/Rust Ring.app and target/Rust Ring.zip. Use `cargo run` to build and launch. Media tests use Python 3, ImageMagick and FFmpeg with temporary test files. To regenerate the GIF, run `./tools/demo.sh` with Swift, Rust, FFmpeg and ImageMagick. The script renders the wheel without recording your desktop.

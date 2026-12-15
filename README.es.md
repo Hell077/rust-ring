@@ -2,7 +2,7 @@
 
 # Rust Ring
 
-[Русский](README.md) · [English](README.en.md) · **Español**
+[English](README.md) · [Русский](README.ru.md) · **Español**
 
 Rust Ring es un menú radial gratuito para trabajar con archivos en **macOS, Windows y Linux**. Procesa los archivos en tu equipo y se distribuye con licencia MIT.
 
