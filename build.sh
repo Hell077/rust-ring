@@ -56,5 +56,7 @@ if [[ ${1:-} == open ]]; then open "$app"; fi
 dist="target/Rust Ring"
 mkdir -p "$dist"
 ditto "$app" "$dist/Rust Ring.app"
-cp Install.command README.md LICENSE "$dist/"
+cp Install.command README*.md LICENSE "$dist/"
+mkdir -p "$dist/assets"
+cp assets/icon.png assets/demo.gif "$dist/assets/"
 ditto -c -k --keepParent "$dist" "target/Rust Ring.zip"

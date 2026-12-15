@@ -37,12 +37,14 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           mkdir dist
-          tar -czf dist/rust-ring-linux-x64.tar.gz -C target/release rust-ring -C "$GITHUB_WORKSPACE" README.md LICENSE assets/icon.png
+          tar -czf dist/rust-ring-linux-x64.tar.gz -C target/release rust-ring -C "$GITHUB_WORKSPACE" README.md README.en.md README.es.md LICENSE assets/icon.png assets/demo.gif
           xvfb-run -a bash -ec 'target/release/rust-ring & pid=$!; sleep 5; kill -0 "$pid"; kill "$pid"'
       - if: runner.os == 'Windows'
         run: |
           New-Item -ItemType Directory dist
-          Copy-Item target/release/rust-ring.exe,README.md,LICENSE dist/
+          Copy-Item target/release/rust-ring.exe,README*.md,LICENSE dist/
+          New-Item -ItemType Directory dist/assets
+          Copy-Item assets/icon.png,assets/demo.gif dist/assets/
           $app = Start-Process target/release/rust-ring.exe -PassThru -RedirectStandardError startup.log
           Start-Sleep -Seconds 5
           if ($app.HasExited) { Get-Content startup.log; throw "Application exited with code $($app.ExitCode)" }
