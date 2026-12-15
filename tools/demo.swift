@@ -6,6 +6,11 @@ let host = NSWindow(
 host.isOpaque = false
 host.backgroundColor = .clear
 host.contentView = wheel
+let english = RingLanguage.code == "en"
+precondition(!english || tr("Формат") == "Format", "English menu translations missing")
+let heading = english ? "File menu" : "Меню файла"
+let fileHint = english ? "Drag a photo and press ⌥" : "Перетащите фото и нажмите ⌥"
+let shortcut = english ? "Press ⌥ + ⌘" : "Нажмите ⌥ + ⌘"
 let lime = accents[0]
 let cursor = NSCursor.arrow.image
 func text(_ s: String, _ y: CGFloat, _ size: CGFloat, _ color: NSColor, _ bold: Bool = false) {
@@ -34,10 +39,10 @@ for n in 0..<105 {
       ending: NSColor(red: 0.17, green: 0.22, blue: 0.21, alpha: 1))!.draw(
         in: NSRect(x: 0, y: 0, width: 760, height: 420), angle: 0)
     text("RUST RING     /     macOS", 324, 13, lime, true)
-    text(file ? "Меню файла" : "Инструменты", 226, 32, .white, true)
-    text(file ? "Перетащите фото и нажмите ⌥" : "Нажмите ⌥ + ⌘", 194, 16, .lightGray)
+    text(file ? heading : tr("Инструменты"), 226, 32, .white, true)
+    text(file ? fileHint : shortcut, 194, 16, .lightGray)
     if wheel.hover >= 0 {
-      text(wheel.rows[wheel.hover][0], 119, 21, lime, true)
+      text(tr(wheel.rows[wheel.hover][0]), 119, 21, lime, true)
       if file && wheel.hover == 0 { text("JPG    PNG    HEIC    WEBP", 93, 14, .white) }
     }
     NSGraphicsContext.saveGraphicsState()

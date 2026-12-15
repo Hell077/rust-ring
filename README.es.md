@@ -8,7 +8,7 @@ Rust Ring es un menú radial gratuito para trabajar con archivos en **macOS, Win
 
 ![Menús de herramientas y formatos de imagen en macOS](assets/demo.gif)
 
-La demostración muestra la interfaz de macOS en ruso con movimientos programados del puntero. En Windows y Linux el menú aparece en una ventana independiente.
+La demostración muestra la interfaz de macOS en inglés con movimientos programados del puntero. En Windows y Linux el menú aparece en una ventana independiente.
 
 ## Idioma
 
@@ -93,4 +93,4 @@ swiftc native/Documents.swift tests/docs.swift -o target/docs && target/docs
 "target/Rust Ring.app/Contents/MacOS/RustRing" --smoke
 ```
 
-La compilación genera target/Rust Ring.app y target/Rust Ring.zip. Usa `cargo run` para compilar y abrir la aplicación. Las pruebas multimedia usan Python 3, ImageMagick y FFmpeg con archivos temporales. Para regenerar el GIF ejecuta `./tools/demo.sh` con Swift, Rust, FFmpeg e ImageMagick. El script dibuja el menú sin grabar el escritorio.
+La compilación genera target/Rust Ring.app y target/Rust Ring.zip. Usa `cargo run` para compilar y abrir la aplicación. Las pruebas multimedia usan Python 3, ImageMagick y FFmpeg con archivos temporales. Para regenerar ambos GIF ejecuta `./tools/demo.sh` con Swift, Rust, FFmpeg e ImageMagick. El script dibuja el menú sin grabar el escritorio.

@@ -8,7 +8,7 @@ Rust Ring is a free radial file menu for **macOS, Windows and Linux**. It proces
 
 ![Opening the tools and image format menus on macOS](assets/demo.gif)
 
-The demo shows the macOS interface in Russian with a scripted pointer. Windows and Linux use a separate window.
+The demo shows the macOS interface in English with a scripted pointer. Windows and Linux use a separate window.
 
 ## Language
 
@@ -93,4 +93,4 @@ swiftc native/Documents.swift tests/docs.swift -o target/docs && target/docs
 "target/Rust Ring.app/Contents/MacOS/RustRing" --smoke
 ```
 
-The build creates target/Rust Ring.app and target/Rust Ring.zip. Use `cargo run` to build and launch. Media tests use Python 3, ImageMagick and FFmpeg with temporary test files. To regenerate the GIF, run `./tools/demo.sh` with Swift, Rust, FFmpeg and ImageMagick. The script renders the wheel without recording your desktop.
+The build creates target/Rust Ring.app and target/Rust Ring.zip. Use `cargo run` to build and launch. Media tests use Python 3, ImageMagick and FFmpeg with temporary test files. To regenerate both GIFs, run `./tools/demo.sh` with Swift, Rust, FFmpeg and ImageMagick. The script renders the wheel without recording your desktop.
