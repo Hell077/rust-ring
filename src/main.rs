@@ -1,3 +1,6 @@
+#![cfg_attr(windows, windows_subsystem = "windows")]
+#[cfg(not(target_os = "macos"))]
+mod desktop;
 use std::{
     env, fs,
     path::{Path, PathBuf},
@@ -82,7 +85,14 @@ fn menu(files: &[PathBuf]) -> String {
     rows.join("\n")
 }
 fn run(c: &mut Command) -> Result<String> {
-    let out = c.output()?;
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(0x08000000);
+    }
+    let out = c
+        .output()
+        .map_err(|e| format!("{}: {e}", c.get_program().to_string_lossy()))?;
     if !out.status.success() {
         return Err(String::from_utf8_lossy(&out.stderr)
             .chars()
@@ -148,6 +158,11 @@ fn process(a: &str, v: &str, files: &[PathBuf], dir: &Path) -> Result<()> {
                 ext = "pdf".into()
             }
             let profile = dir.canonicalize()?.join(".office");
+            #[cfg(not(target_os = "macos"))]
+            let profile_url = url::Url::from_directory_path(&profile)
+                .map_err(|_| "Путь профиля Office")?
+                .to_string();
+            #[cfg(target_os = "macos")]
             let encoded = profile
                 .to_string_lossy()
                 .as_bytes()
@@ -160,19 +175,85 @@ fn process(a: &str, v: &str, files: &[PathBuf], dir: &Path) -> Result<()> {
                     }
                 })
                 .collect::<String>();
-            run(
-                Command::new("/Applications/LibreOffice.app/Contents/MacOS/soffice")
-                    .arg(format!("-env:UserInstallation=file://{encoded}"))
-                    .args(["--headless", "--convert-to", &ext, "--outdir"])
-                    .arg(dir)
-                    .arg(p),
-            )?;
+            #[cfg(target_os = "macos")]
+            let profile_url = format!("file://{encoded}");
+            let office = if cfg!(target_os = "macos") {
+                "/Applications/LibreOffice.app/Contents/MacOS/soffice"
+            } else if cfg!(windows)
+                && Path::new(r"C:\Program Files\LibreOffice\program\soffice.com").exists()
+            {
+                r"C:\Program Files\LibreOffice\program\soffice.com"
+            } else {
+                "soffice"
+            };
+            run(Command::new(office)
+                .arg(format!("-env:UserInstallation={profile_url}"))
+                .args(["--headless", "--convert-to", &ext, "--outdir"])
+                .arg(dir)
+                .arg(p))?;
             if profile.exists() {
                 fs::remove_dir_all(profile)?;
             }
             if fs::read_dir(dir)?.next().is_none() {
                 return Err("LibreOffice не смог преобразовать файл".into());
             }
+            return Ok(());
+        }
+        #[cfg(not(target_os = "macos"))]
+        "Объединить PDF"
+        | "Выбрать страницы"
+        | "Повернуть PDF"
+        | "По страницам"
+        | "Сжать PDF"
+        | "Текст PDF"
+        | "Страницы PNG"
+        | "Страницы JPG" => {
+            let mut cmd = Command::new("qpdf");
+            let output = dir.join("result.pdf");
+            match a {
+                "Объединить PDF" => {
+                    cmd.args(["--empty", "--pages"])
+                        .args(files)
+                        .arg("--")
+                        .arg(output);
+                }
+                "Выбрать страницы" => {
+                    if v.is_empty()
+                        || !v
+                            .chars()
+                            .all(|x| x.is_ascii_digit() || x == ',' || x == '-')
+                    {
+                        return Err("Номера страниц через запятую".into());
+                    }
+                    cmd.arg(p).args(["--pages", ".", v, "--"]).arg(output);
+                }
+                "Повернуть PDF" => {
+                    cmd.arg(p).arg("--rotate=+90").arg(output);
+                }
+                "По страницам" => {
+                    cmd.arg(p).arg("--split-pages").arg(output);
+                }
+                "Сжать PDF" => {
+                    cmd.arg(p)
+                        .args([
+                            "--compress-streams=y",
+                            "--recompress-flate",
+                            "--object-streams=generate",
+                        ])
+                        .arg(output);
+                }
+                "Текст PDF" => {
+                    cmd = Command::new("pdftotext");
+                    cmd.arg(p).arg(dir.join("result.txt"));
+                }
+                _ => {
+                    cmd = Command::new("pdftoppm");
+                    cmd.arg(if a.ends_with("PNG") { "-png" } else { "-jpeg" })
+                        .arg(p)
+                        .arg(dir.join("page"));
+                }
+            }
+            run(&mut cmd)?;
             return Ok(());
         }
         "ZIP" => {
@@ -183,7 +264,15 @@ fn process(a: &str, v: &str, files: &[PathBuf], dir: &Path) -> Result<()> {
                 if !used.insert(name) {
                     return Err("Совпадающие имена в архиве".into());
                 }
-                run(Command::new("/usr/bin/zip")
+                #[cfg(windows)]
+                run(Command::new("7z")
+                    .current_dir(input.parent().ok_or("Нет папки")?)
+                    .args(["a", "-tzip"])
+                    .arg(&archive)
+                    .arg("--")
+                    .arg(Path::new(".").join(name)))?;
+                #[cfg(not(windows))]
+                run(Command::new("zip")
                     .current_dir(input.parent().ok_or("Нет папки")?)
                     .args(["-r", "-y"])
                     .arg(&archive)
@@ -208,7 +297,7 @@ fn process(a: &str, v: &str, files: &[PathBuf], dir: &Path) -> Result<()> {
 "Цвет фона" if v.chars().all(|x|x.is_ascii_hexdigit())=>format!("-background #{v} -alpha remove -alpha off"),
 "Градиент"=>String::new(),
 "Тень"=>"( +clone -background black -shadow 55x12+8+10 ) +swap -background none -layers merge +repage".into(),
-"Коллаж"|"Вертикально"|"Горизонтально"=>{if a=="Коллаж"{c=Command::new("magick");c.args(["montage","-font","/System/Library/Fonts/Helvetica.ttc"]).args(files);"-tile 2x -geometry 800x800+4+4".into()}else{c.args(&files[1..]);if a=="Вертикально"{"-append".into()}else{"+append".into()}}},
+"Коллаж"|"Вертикально"|"Горизонтально"=>{if a=="Коллаж"{c=Command::new("magick");c.arg("montage");if cfg!(target_os="macos"){c.args(["-font","/System/Library/Fonts/Helvetica.ttc"]);}c.args(files);"-tile 2x -geometry 800x800+4+4".into()}else{c.args(&files[1..]);if a=="Вертикально"{"-append".into()}else{"+append".into()}}},
 "Удалить метаданные"=>"-strip".into(),
 "Чёрно-белое"=>"-colorspace Gray".into(),
 "Негатив"=>"-negate".into(),
@@ -241,7 +330,8 @@ fn process(a: &str, v: &str, files: &[PathBuf], dir: &Path) -> Result<()> {
                     ext = "gif".into();
                     "-vf fps=12,scale=640:-1".into()
                 }
-                "HEVC" => "-c:v hevc_videotoolbox -tag:v hvc1".into(),
+                "HEVC" if cfg!(target_os = "macos") => "-c:v hevc_videotoolbox -tag:v hvc1".into(),
+                "HEVC" => "-c:v libx265 -tag:v hvc1".into(),
                 "Без звука" => "-an".into(),
                 "Кадр в PNG" => {
                     ext = "png".into();
@@ -358,6 +448,14 @@ fn process(a: &str, v: &str, files: &[PathBuf], dir: &Path) -> Result<()> {
     Ok(())
 }
 fn main() -> Result<()> {
+    let result = dispatch();
+    #[cfg(not(target_os = "macos"))]
+    if let Err(ref e) = result {
+        eprintln!("{e}");
+    }
+    result
+}
+fn dispatch() -> Result<()> {
     let mut it = env::args().skip(1);
     match it.next().as_deref() {
         Some("classify") => {
@@ -376,6 +474,9 @@ fn main() -> Result<()> {
             }
             process(&a, &v, &files, &dir)?
         }
+        #[cfg(not(target_os = "macos"))]
+        _ => desktop::launch()?,
+        #[cfg(target_os = "macos")]
         _ => {
             let status = Command::new("bash").arg("build.sh").arg("open").status()?;
             if !status.success() {
@@ -420,6 +521,7 @@ mod tests {
         }
     }
     #[test]
+    #[cfg(not(windows))]
     fn nested_zip() -> Result<()> {
         let dir = env::temp_dir().join(format!("ring-test-{}", std::process::id()));
         fs::create_dir(&dir)?;

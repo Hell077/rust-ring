@@ -2313,6 +2313,7 @@ dependencies = [
  "image",
  "rfd",
  "tempfile",
+ "url",
  "winresource",
 ]
 
