@@ -1,7 +1,7 @@
 name: Desktop
 on:
   push:
-    paths-ignore: ['**.md', 'assets/*.gif', 'tools/**']
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -33,18 +33,32 @@ jobs:
           swiftc native/Documents.swift tests/docs.swift -o target/docs
           target/docs
           mkdir dist
-          cp "target/Rust Ring.zip" dist/
+          test "$(uname -m)" = arm64
+          cp "target/Rust Ring.zip" dist/rust-ring-macos-arm64.zip
+          ./tests/install.sh dist/rust-ring-macos-arm64.zip
       - if: runner.os == 'Linux'
         run: |
           mkdir dist
-          tar -czf dist/rust-ring-linux-x64.tar.gz -C target/release rust-ring -C "$GITHUB_WORKSPACE" README.md README.ru.md README.es.md LICENSE assets/icon.png assets/demo.en.gif assets/demo.ru.gif
+          tar -czf dist/rust-ring-linux-x64.tar.gz -C target/release rust-ring -C "$GITHUB_WORKSPACE" README.md README.ru.md README.es.md install.sh install.ps1 LICENSE assets/icon.png assets/demo.en.gif assets/demo.ru.gif
+          ./tests/install.sh dist/rust-ring-linux-x64.tar.gz
           xvfb-run -a bash -ec 'target/release/rust-ring & pid=$!; sleep 5; kill -0 "$pid"; kill "$pid"'
       - if: runner.os == 'Windows'
         run: |
           New-Item -ItemType Directory dist
-          Copy-Item target/release/rust-ring.exe,README*.md,LICENSE dist/
-          New-Item -ItemType Directory dist/assets
-          Copy-Item assets/icon.png,assets/demo.en.gif,assets/demo.ru.gif dist/assets/
+          New-Item -ItemType Directory package/assets -Force
+          Copy-Item target/release/rust-ring.exe,install.ps1,install.sh,README*.md,LICENSE package/
+          Copy-Item assets/icon.png,assets/demo.en.gif,assets/demo.ru.gif package/assets/
+          $name = 'rust-ring-windows-x64.zip'
+          Compress-Archive -Path package/* -DestinationPath "dist/$name"
+          $hash = (Get-FileHash "dist/$name" -Algorithm SHA256).Hash
+          "$hash  $name" | Set-Content dist/SHA256SUMS -Encoding ascii
+          $originalLocal = $env:LOCALAPPDATA
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'install-check'
+          ./install.ps1 -LocalDir dist
+          ./install.ps1 -LocalDir dist
+          if (-not (Test-Path "$env:LOCALAPPDATA/Programs/Rust Ring/rust-ring.exe")) { throw 'Installation failed' }
+          $env:LOCALAPPDATA = $originalLocal
+          Remove-Item dist/SHA256SUMS
           $app = Start-Process target/release/rust-ring.exe -PassThru -RedirectStandardError startup.log
           Start-Sleep -Seconds 5
           if ($app.HasExited) { Get-Content startup.log; throw "Application exited with code $($app.ExitCode)" }
@@ -54,3 +68,45 @@ jobs:
           name: Rust-Ring-${{ runner.os }}-${{ runner.arch }}
           path: dist/
           if-no-files-found: error
+
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    concurrency: rust-ring-publish
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Rust-Ring-*
+          path: packages
+          merge-multiple: true
+      - name: Publish all verified packages together
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v0.1.${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is on main. Skipping stale release."
+            exit 0
+          fi
+          files=(rust-ring-macos-arm64.zip rust-ring-windows-x64.zip rust-ring-linux-x64.tar.gz)
+          sha256sum "${files[@]}" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          if gh release view "$TAG" --json isDraft > release.json 2>/dev/null; then
+            if [[ $(jq -r .isDraft release.json) != true ]]; then
+              echo "Release already published."
+              exit 0
+            fi
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "Rust Ring $TAG" \
+              --notes "Build [$GITHUB_SHA](https://github.com/$GH_REPO/commit/$GITHUB_SHA). [Installation instructions](https://github.com/$GH_REPO#installation)."
+          fi
+          gh release upload "$TAG" "${files[@]}" SHA256SUMS --clobber
+          gh release edit "$TAG" --draft=false --latest
