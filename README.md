@@ -36,7 +36,7 @@
 
 ```sh
 tar xzf rust-ring-linux-x64.tar.gz
-sudo apt install ffmpeg libreoffice qpdf poppler-utils zip xdg-utils
+sudo apt install libxkbcommon-x11-0 libegl1 libgl1 libgl1-mesa-dri ffmpeg libreoffice qpdf poppler-utils zip xdg-utils
 ./rust-ring
 ```
 
