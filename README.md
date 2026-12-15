@@ -35,7 +35,23 @@ The core uses Rust. The macOS interface uses Swift and AppKit. Windows and Linux
 
 ## Installation
 
-Sign in to GitHub and open a successful [Desktop build](https://github.com/Hell077/rust-ring/actions/workflows/desktop.yml). Download the artifact for your system and extract it. Install external tools separately.
+Quit Rust Ring first. Run the same command to install or update the latest stable release. The installer verifies the archive against SHA256SUMS and installs for the current user.
+
+**macOS 14+ (Apple Silicon) / Linux x64**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Hell077/rust-ring/main/install.sh | bash
+```
+
+**Windows x64 (PowerShell)**
+
+```powershell
+irm https://raw.githubusercontent.com/Hell077/rust-ring/main/install.ps1 | iex
+```
+
+The commands run installer code from this repository. Review [install.sh](install.sh) or [install.ps1](install.ps1) first. On macOS open ~/Applications/Rust Ring.app. On Linux use the application menu or ~/.local/bin/rust-ring. On Windows use the Start menu. External converters are optional and installed separately.
+
+For manual installation, download the archive for your platform from [GitHub Releases](https://github.com/Hell077/rust-ring/releases/latest). Each push to main triggers a new release after all three builds and tests pass. Pull requests run checks only.
 
 ### Windows x64
 
@@ -55,7 +71,7 @@ Image processing requires ImageMagick 7 with the `magick` command. File pickers 
 
 ### macOS
 
-Extract Rust Ring.zip. Double-click Install.command to copy the app to ~/Applications and launch it, or drag Rust Ring.app to Applications. Quit before replacing an older version. The local build uses an ad hoc signature without Apple notarization. If Gatekeeper blocks it, you can build from source.
+Extract rust-ring-macos-arm64.zip. Double-click Install.command to copy the app to ~/Applications and launch it, or drag Rust Ring.app to Applications. Quit before replacing an older version. The local build uses an ad hoc signature without Apple notarization. If Gatekeeper blocks it, you can build from source.
 
 Use `brew install imagemagick ffmpeg` for images and media. Install LibreOffice in /Applications for office documents. These tools are separate downloads. PDFKit, Vision and system commands work independently. macOS may request permission for screen capture, automation or keyboard control. Denying permission affects the corresponding command.
 

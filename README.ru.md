@@ -35,7 +35,23 @@
 
 ## Установка
 
-Готовые сборки доступны после успешного запуска [Desktop в GitHub Actions](https://github.com/Hell077/rust-ring/actions/workflows/desktop.yml). Войдите в GitHub, откройте успешный запуск и скачайте архив своей системы из Artifacts. Распакуйте его. Внешние конвертеры устанавливаются отдельно.
+Закройте Rust Ring. Одна и та же команда устанавливает или обновляет приложение для текущего пользователя. Установщик сверяет SHA-256 архива с SHA256SUMS.
+
+**macOS 14+ (Apple Silicon) / Linux x64**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Hell077/rust-ring/main/install.sh | bash
+```
+
+**Windows x64 (PowerShell)**
+
+```powershell
+irm https://raw.githubusercontent.com/Hell077/rust-ring/main/install.ps1 | iex
+```
+
+Команды запускают код из репозитория. Перед запуском можно проверить [install.sh](install.sh) и [install.ps1](install.ps1). На Mac откройте ~/Applications/Rust Ring.app, на Linux используйте меню приложений или ~/.local/bin/rust-ring, на Windows — меню «Пуск». Внешние конвертеры устанавливаются отдельно.
+
+Для ручной установки скачайте архив своей системы из [GitHub Releases](https://github.com/Hell077/rust-ring/releases/latest). Каждый push в main запускает сборку. После успешных проверок на трёх ОС публикуется новый релиз. Для pull request выполняются только проверки.
 
 ### Windows x64
 
@@ -55,7 +71,7 @@ sudo apt install libxkbcommon-x11-0 libegl1 libgl1 libgl1-mesa-dri ffmpeg libreo
 
 ### macOS
 
-Распакуйте Rust Ring.zip и откройте Install.command двойным щелчком. Он скопирует Rust Ring.app в ~/Applications и запустит его. Можно просто перенести Rust Ring.app в «Программы». При обновлении закройте предыдущую версию и замените её вручную. Сборка подписана локально, без нотариального заверения Apple. На другом Mac Gatekeeper может ограничить запуск. Можно собрать из исходников.
+Распакуйте rust-ring-macos-arm64.zip и откройте Install.command двойным щелчком. Он скопирует Rust Ring.app в ~/Applications и запустит его. Можно просто перенести Rust Ring.app в «Программы». При обновлении закройте предыдущую версию и замените её вручную. Сборка подписана локально, без нотариального заверения Apple. На другом Mac Gatekeeper может ограничить запуск. Можно собрать из исходников.
 
 Для фото и мультимедиа установите через Homebrew `brew install imagemagick ffmpeg`. Для офисных документов нужен LibreOffice в /Applications. Эти программы в ZIP не входят. PDFKit, Vision и системные команды работают без них. При первом обращении к снимкам экрана, автоматизации или управлению клавиатурой macOS может запросить разрешение. Отказ повлияет на соответствующую команду.
 

@@ -35,7 +35,23 @@ El núcleo usa Rust. La interfaz de macOS usa Swift y AppKit. Windows y Linux us
 
 ## Instalación
 
-Inicia sesión en GitHub y abre una compilación correcta de [Desktop](https://github.com/Hell077/rust-ring/actions/workflows/desktop.yml). Descarga el paquete de tu sistema en Artifacts y descomprímelo. Las herramientas externas se instalan por separado.
+Cierra Rust Ring. El mismo comando instala o actualiza la versión estable para el usuario actual. El instalador verifica el SHA-256 del paquete con SHA256SUMS.
+
+**macOS 14+ (Apple Silicon) / Linux x64**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Hell077/rust-ring/main/install.sh | bash
+```
+
+**Windows x64 (PowerShell)**
+
+```powershell
+irm https://raw.githubusercontent.com/Hell077/rust-ring/main/install.ps1 | iex
+```
+
+Los comandos ejecutan código de este repositorio. Puedes revisar [install.sh](install.sh) e [install.ps1](install.ps1) antes de ejecutarlos. Abre ~/Applications/Rust Ring.app en macOS, el menú de aplicaciones o ~/.local/bin/rust-ring en Linux y el menú Inicio en Windows. Los conversores se instalan por separado.
+
+Para instalar manualmente, descarga el paquete de tu sistema desde [GitHub Releases](https://github.com/Hell077/rust-ring/releases/latest). Cada envío a main publica una nueva versión cuando las tres plataformas superan las pruebas. Las solicitudes de incorporación solo ejecutan las pruebas.
 
 ### Windows x64
 
@@ -55,7 +71,7 @@ Las fotos requieren ImageMagick 7 con el comando `magick`. El selector de archiv
 
 ### macOS
 
-Descomprime Rust Ring.zip. Haz doble clic en Install.command para copiar la aplicación a ~/Applications y abrirla, o arrastra Rust Ring.app a Aplicaciones. Cierra la versión anterior antes de sustituirla. La compilación local lleva una firma ad hoc sin certificación de Apple. Si Gatekeeper impide abrirla, puedes compilarla desde el código fuente.
+Descomprime rust-ring-macos-arm64.zip. Haz doble clic en Install.command para copiar la aplicación a ~/Applications y abrirla, o arrastra Rust Ring.app a Aplicaciones. Cierra la versión anterior antes de sustituirla. La compilación local lleva una firma ad hoc sin certificación de Apple. Si Gatekeeper impide abrirla, puedes compilarla desde el código fuente.
 
 Para fotos y multimedia ejecuta `brew install imagemagick ffmpeg`. Instala LibreOffice en /Applications para documentos de oficina. Estas herramientas se descargan por separado. PDFKit, Vision y los comandos del sistema funcionan sin ellas. macOS puede pedir permisos para capturas, automatización o control del teclado. Si los deniegas, la acción correspondiente puede fallar.
 
