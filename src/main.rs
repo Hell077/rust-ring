@@ -1,6 +1,8 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 #[cfg(not(target_os = "macos"))]
 mod desktop;
+#[cfg(any(test, not(target_os = "macos")))]
+mod language;
 use std::{
     env, fs,
     path::{Path, PathBuf},

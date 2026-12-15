@@ -35,7 +35,7 @@ final class OperationProgress {
     }
     title.frame = NSRect(x: 14, y: 52, width: 152, height: 20)
     title.font = .systemFont(ofSize: 13, weight: .semibold)
-    title.stringValue = action
+    title.stringValue = tr(action)
     timing.frame = NSRect(x: 166, y: 53, width: 124, height: 18)
     timing.alignment = .right
     timing.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
@@ -60,7 +60,8 @@ final class OperationProgress {
   func update(_ name: String, _ index: Int, _ total: Int, _ part: Double) {
     DispatchQueue.main.async {
       guard !self.closed else { return }
-      self.detail.stringValue = (total > 1 ? "\(index+1) из \(total)  ·  " : "") + name
+      self.detail.stringValue =
+        (total > 1 ? "\(index+1) " + tr("из") + " \(total)  ·  " : "") + name
       self.fraction = max(self.fraction, (Double(index) + min(1, max(0, part))) / Double(total))
       if !self.measured && (total > 1 || part > 0) {
         self.measured = true
@@ -79,13 +80,14 @@ final class OperationProgress {
         : String(format: "%d:%02d", n / 60, n % 60)
     }
     if fraction >= 1 {
-      timing.stringValue = "Завершение…"
+      timing.stringValue = tr("Завершение…")
     } else if measured {
       let remaining = elapsed * (1 - fraction) / max(fraction, 0.000001)
       let eta = elapsed >= 1 && fraction > 0 && remaining < 359999 ? " · ≈ " + clock(remaining) : ""
       timing.stringValue = "\(Int(fraction*100))%" + eta
     } else {
-      timing.stringValue = "Прошло " + clock(elapsed)
+      timing.stringValue =
+        (RingLanguage.code == "es" ? "Tiempo" : tr("Прошло")) + " " + clock(elapsed)
     }
     if !panel.isVisible { panel.orderFrontRegardless() }
   }

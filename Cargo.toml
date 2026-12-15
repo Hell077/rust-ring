@@ -7,6 +7,7 @@ edition = "2024"
 
 [target.'cfg(not(target_os = "macos"))'.dependencies]
 url = "2"
+sys-locale = "0.3"
 rfd = "0.15"
 tempfile = "3"
 image = { version = "0.25", default-features = false, features = ["png"] }

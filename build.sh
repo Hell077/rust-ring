@@ -6,6 +6,7 @@ cargo build --release
 app="target/Rust Ring.app"
 bin="$app/Contents/MacOS"
 mkdir -p "$bin" "$app/Contents/Resources" target/Ring.iconset
+cp locales/ui.tsv "$app/Contents/Resources/"
 for size in 16 32 128 256 512; do
   for scale in 1 2; do
     suffix=""
@@ -21,6 +22,8 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleIconFile</key><string>Ring.icns</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleLocalizations</key><array><string>en</string><string>ru</string><string>es</string></array>
 <key>CFBundleIdentifier</key><string>local.rustring.desktop</string>
 <key>CFBundleName</key><string>Rust Ring</string>
 <key>CFBundleExecutable</key><string>RustRing</string>
@@ -37,6 +40,16 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 </dict></array>
 </dict></plist>
 PLIST
+for locale in ru en es; do
+  case "$locale" in
+    ru) reason="Управление музыкой и системными настройками по вашей команде." ;;
+    es) reason="Controla la música y los ajustes del sistema cuando lo solicitas." ;;
+    en) reason="Control music and system settings at your request." ;;
+  esac
+  folder="$app/Contents/Resources/$locale.lproj"
+  mkdir -p "$folder"
+  printf '"NSAppleEventsUsageDescription" = "%s";\n' "$reason" > "$folder/InfoPlist.strings"
+done
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"
 if [[ ${1:-} == open ]]; then open "$app"; fi

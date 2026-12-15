@@ -18,7 +18,8 @@ struct Clip: Equatable {
       bytes.count < 12_000_000
     {
       label =
-        "Фото · " + ByteCountFormatter.string(fromByteCount: Int64(bytes.count), countStyle: .file)
+        tr("Фото") + " · "
+        + ByteCountFormatter.string(fromByteCount: Int64(bytes.count), countStyle: .file)
       type = t
       data = bytes
     } else if let text = board.string(forType: .string), !text.isEmpty, text.utf8.count <= 100000 {
@@ -70,7 +71,7 @@ extension App {
       })
     if !queue.isEmpty {
       m.addItem(
-        Action("Скопировать следующий · \(queue.count)") {
+        Action(tr("Скопировать следующий") + " · \(queue.count)") {
           self.queue.removeFirst().restore()
           self.last = NSPasteboard.general.changeCount
         })

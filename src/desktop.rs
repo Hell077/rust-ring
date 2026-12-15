@@ -19,6 +19,7 @@ struct Job {
 }
 #[derive(Default)]
 struct Desktop {
+    language: language::Language,
     files: Vec<PathBuf>,
     section: usize,
     action: String,
@@ -362,6 +363,8 @@ impl eframe::App for Desktop {
         } else if ctx.input(|i| i.viewport().close_requested()) {
             ctx.send_viewport_cmd(ViewportCommand::CancelClose)
         }
+        let locale = self.language.code();
+        let tr = |s: &'static str| language::translate(locale, s);
         CentralPanel::default()
             .frame(
                 Frame::new()
@@ -373,13 +376,33 @@ impl eframe::App for Desktop {
                     ui.heading(RichText::new("Rust Ring").color(LIME).strong());
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui
-                            .add_enabled(self.job.is_none(), Button::new("Выбрать файлы…"))
+                            .add_enabled(self.job.is_none(), Button::new(tr("Выбрать файлы…")))
                             .clicked()
                         {
                             if let Some(paths) = rfd::FileDialog::new().pick_files() {
                                 self.select(paths)
                             }
                         }
+                        ui.menu_button(tr("Настройки"), |ui| {
+                            ui.menu_button(tr("Язык"), |ui| {
+                                for (code, name) in [
+                                    ("auto", tr("Как в системе")),
+                                    ("ru", "Русский"),
+                                    ("en", "English"),
+                                    ("es", "Español"),
+                                ] {
+                                    if ui
+                                        .selectable_label(self.language.choice == code, name)
+                                        .clicked()
+                                    {
+                                        if self.language.set(code).is_err() {
+                                            self.status = "Не удалось сохранить язык".into();
+                                        }
+                                        ui.close_menu();
+                                    }
+                                }
+                            });
+                        });
                     });
                 });
                 ui.add_space(12.);
@@ -438,8 +461,14 @@ impl eframe::App for Desktop {
                             painter.text(
                                 center + axis(i as f32) * 120.,
                                 Align2::CENTER_CENTER,
-                                &row[0],
-                                FontId::proportional(13.),
+                                language::translate(locale, &row[0]),
+                                FontId::proportional(
+                                    if language::translate(locale, &row[0]).chars().count() > 10 {
+                                        11.
+                                    } else {
+                                        13.
+                                    },
+                                ),
                                 if selected {
                                     Color32::BLACK
                                 } else {
@@ -456,7 +485,7 @@ impl eframe::App for Desktop {
                     painter.text(
                         center,
                         Align2::CENTER_CENTER,
-                        label,
+                        language::translate(locale, &label),
                         FontId::proportional(16.),
                         LIME,
                     );
@@ -464,13 +493,14 @@ impl eframe::App for Desktop {
                     ui.vertical(|ui| {
                         if rows.is_empty() {
                             ui.add_space(105.);
-                            ui.heading("Перетащите файлы сюда");
-                            ui.label("Фото, видео, аудио, PDF и документы");
+                            ui.heading(tr("Перетащите файлы сюда"));
+                            ui.label(tr("Фото, видео, аудио, PDF и документы"));
                             return;
                         }
                         ui.set_max_width(ui.available_width());
                         ui.label(
-                            RichText::new(format!("Файлов: {}", self.files.len())).color(LIME),
+                            RichText::new(format!("{}: {}", tr("Файлов"), self.files.len()))
+                                .color(LIME),
                         );
                         ui.add(
                             Label::new(
@@ -486,7 +516,10 @@ impl eframe::App for Desktop {
                             ui.horizontal_wrapped(|ui| {
                                 for choice in &rows[self.section][1..] {
                                     if ui
-                                        .selectable_label(self.action == *choice, choice)
+                                        .selectable_label(
+                                            self.action == *choice,
+                                            language::translate(locale, choice),
+                                        )
                                         .clicked()
                                     {
                                         self.action = choice.clone();
@@ -499,7 +532,7 @@ impl eframe::App for Desktop {
                                 }
                             });
                             if let Some((hint, _)) = field(&self.action) {
-                                ui.label(hint);
+                                ui.label(language::translate(locale, hint));
                                 ui.text_edit_singleline(&mut self.value);
                             }
                             ui.add_space(10.);
@@ -507,7 +540,7 @@ impl eframe::App for Desktop {
                                 && ui
                                     .add(
                                         Button::new(
-                                            RichText::new("Выполнить").color(Color32::BLACK),
+                                            RichText::new(tr("Выполнить")).color(Color32::BLACK),
                                         )
                                         .fill(LIME)
                                         .min_size(vec2(120., 32.)),
@@ -522,17 +555,19 @@ impl eframe::App for Desktop {
                             if j.progress > 0. {
                                 ui.add(ProgressBar::new(j.progress).show_percentage());
                                 ui.label(format!(
-                                    "Осталось ≈ {:.0} с",
-                                    t * (1. - j.progress) / j.progress
+                                    "{} ≈ {:.0} {}",
+                                    tr("Осталось"),
+                                    t * (1. - j.progress) / j.progress,
+                                    tr("с")
                                 ));
                             } else {
                                 ui.spinner();
-                                ui.label(format!("Прошло {:.0} с", t));
+                                ui.label(format!("{} {:.0} {}", tr("Прошло"), t, tr("с")));
                             }
                         }
-                        ui.label(&self.status);
+                        ui.label(language::translate(locale, &self.status));
                         if let Some(path) = &self.saved {
-                            if ui.button("Показать папку").clicked() {
+                            if ui.button(tr("Показать папку")).clicked() {
                                 let _ = open(path.parent().unwrap());
                             }
                         }

@@ -1,0 +1,235 @@
+Настройки	Settings	Ajustes
+Язык	Language	Idioma
+Как в системе	System default	Idioma del sistema
+Не удалось сохранить язык	Could not save language preference	No se pudo guardar el idioma
+Инструменты	Tools	Herramientas
+Фото	Photos	Fotos
+Видео	Video	Vídeo
+Аудио	Audio	Audio
+Файлы	Files	Archivos
+Приложение	App	Aplicación
+Папка	Folder	Carpeta
+Формат	Format	Formato
+Размер	Size	Tamaño
+Ширина	Width	Ancho
+Высота	Height	Alto
+Масштаб	Scale	Escala
+Миниатюра	Thumbnail	Miniatura
+Сжать JPG	Compress JPG	Comprimir JPG
+Кадр	Frame	Encuadre
+Квадрат	Square	Cuadrado
+Обрезать	Crop	Recortar
+Влево	Rotate left	Girar a la izquierda
+Вправо	Rotate right	Girar a la derecha
+Отразить	Flip horizontally	Voltear en horizontal
+Перевернуть	Flip vertically	Voltear en vertical
+Фон	Background	Fondo
+Убрать фон	Remove background	Quitar fondo
+Цвет фона	Background color	Color de fondo
+Градиент	Gradient	Degradado
+Тень	Shadow	Sombra
+Скрыть лица и текст	Hide faces and text	Ocultar caras y texto
+Разметка	Markup	Marcación
+Подписать	Sign	Firmar
+QR-код	QR code	Código QR
+Распознать текст	Recognize text	Reconocer texto
+Удалить метаданные	Remove metadata	Eliminar metadatos
+Собрать	Combine	Combinar
+Коллаж	Collage	Collage
+Вертикально	Vertically	En vertical
+Горизонтально	Horizontally	En horizontal
+Создать PDF	Create PDF	Crear PDF
+Эффекты	Effects	Efectos
+Чёрно-белое	Grayscale	Escala de grises
+Негатив	Negative	Negativo
+Сепия	Sepia	Sepia
+Размыть	Blur	Desenfocar
+Резкость	Sharpen	Enfocar
+GIF видео	Video to GIF	Vídeo a GIF
+Без звука	Remove audio	Quitar audio
+Кадр в PNG	Frame to PNG	Fotograma a PNG
+Обрезать видео	Crop video	Recortar vídeo
+Поворот видео	Rotate video	Girar vídeo
+Монтаж	Edit	Editar
+Фрагмент	Trim	Extraer fragmento
+Разделить	Split	Dividir
+Соединить	Join	Unir
+Скорость	Speed	Velocidad
+Сжатие	Compress	Comprimir
+Лимит МБ	Target size (MB)	Tamaño objetivo (MB)
+Звук	Sound	Sonido
+Тише	Lower volume	Bajar volumen
+Громче	Raise volume	Subir volumen
+Нормализация	Normalize	Normalizar
+Реверс звука	Reverse audio	Invertir audio
+Страницы	Pages	Páginas
+Объединить PDF	Merge PDFs	Unir PDF
+Выбрать страницы	Select pages	Elegir páginas
+По страницам	Split into pages	Separar páginas
+Повернуть PDF	Rotate PDF	Girar PDF
+Нумерация	Page numbers	Numerar páginas
+Экспорт	Export	Exportar
+Страницы PNG	Pages to PNG	Páginas a PNG
+Страницы JPG	Pages to JPG	Páginas a JPG
+Текст PDF	Extract PDF text	Extraer texto del PDF
+DOCX из текста	Text to DOCX	Texto a DOCX
+Поиск в PDF	Make searchable	Activar búsqueda en PDF
+Защита	Security	Protección
+Пароль PDF	Set PDF password	Proteger PDF con contraseña
+Снять пароль	Remove password	Quitar contraseña
+Сжать PDF	Compress PDF	Comprimir PDF
+Буфер	Clipboard	Portapapeles
+Снимок	Screenshot	Captura
+Область	Area	Área
+Окно	Window	Ventana
+Весь экран	Full screen	Pantalla completa
+Панель снимка	Screenshot toolbar	Barra de captura
+Бодрствовать	Stay awake	No suspender
+1 час	1 hour	1 hora
+3 часа	3 hours	3 horas
+8 часов	8 hours	8 horas
+Без срока	Indefinitely	Sin límite
+Остановить	Stop	Detener
+Система	System	Sistema
+Тёмная тема	Dark mode	Modo oscuro
+Блокировка	Lock screen	Bloquear pantalla
+Без звука Mac	Mute Mac	Silenciar Mac
+Эмодзи	Emoji	Emojis
+Пипетка	Color picker	Cuentagotas
+Фокус	Focus	Concentración
+Музыка	Music	Música
+Воспроизведение	Play or pause	Reproducir o pausar
+Далее	Next	Siguiente
+Назад	Previous	Anterior
+Полка	Shelf	Estante
+Открыть	Open	Abrir
+Разобрать папку	Sort folder	Organizar
+Удаление	Uninstall	Desinstalar
+Документ	Document	Documento
+PDF через Office	PDF via Office	PDF con Office
+Файл	File	Archivo
+Копировать в	Copy to	Copiar en
+Переместить в	Move to	Mover a
+Дубликат	Duplicate	Duplicar
+Переименовать	Rename	Renombrar
+Путь	Path	Ruta
+Имя	Name	Nombre
+Терминал	Terminal	Terminal
+Сведения	Info	Información
+Просмотр	Preview	Vista previa
+В Finder	Show in Finder	Mostrar en Finder
+Инструменты   ⌥⌘	Tools   ⌥⌘	Herramientas   ⌥⌘
+Выбрать файлы…	Choose files…	Elegir archivos…
+Отменить изменения файлов	Undo file changes	Deshacer cambios en archivos
+Вид	Style	Estilo
+Кольцо	Ring	Anillo
+Орбиты	Orbits	Órbitas
+Плитки	Tiles	Mosaicos
+Капсулы	Capsules	Cápsulas
+Значки	Icons	Iconos
+Цвет	Color	Color
+Лайм	Lime	Lima
+Янтарь	Amber	Ámbar
+Лёд	Ice	Hielo
+Белый	White	Blanco
+Розовый	Pink	Rosa
+Плотность	Opacity	Opacidad
+Матовая	Frosted	Mate
+Прозрачная	Transparent	Transparente
+Сплошная	Solid	Sólida
+История буфера в памяти	Clipboard history in memory	Historial del portapapeles en memoria
+Запуск при входе	Open at login	Abrir al iniciar sesión
+Выйти	Quit	Salir
+Продолжить	Continue	Continuar
+Отмена	Cancel	Cancelar
+Выбрать	Select	Elegir
+Переместить в Корзину?	Move to Trash?	¿Mover a la papelera?
+Только приложение	App only	Solo la aplicación
+Всё из списка	All listed items	Todos los elementos
+Добавить…	Add…	Añadir…
+Очистить	Clear	Vaciar
+Разобрать файлы (%@)?	Sort files (%@)?	¿Organizar archivos (%@)?
+Разобрать	Sort	Organizar
+Имя файла	File name	Nombre de archivo
+Готово	Done	Listo
+Отменить изменения	Undo changes	Deshacer cambios
+Нет изменений для отмены	Nothing to undo	No hay cambios que deshacer
+Сохранить	Save	Guardar
+Сохранить рядом с оригиналами?	Save next to the originals?	¿Guardar junto a los originales?
+Проверьте маску перед отправкой. Распознавание может ошибаться.	Review the mask before sharing. Detection can miss details.	Revisa la máscara antes de compartir. La detección puede fallar.
+Файлов	Files	Archivos
+байт	bytes	bytes
+Ссылка	Symbolic link	Enlace simbólico
+Приостановить	Pause	Pausar
+Включить историю	Enable history	Activar historial
+Очистить историю и очередь	Clear history and queue	Borrar historial y cola
+Поиск…	Search…	Buscar…
+Поиск по тексту и именам файлов	Search text and file names	Buscar texto y nombres de archivos
+Скопировать следующий	Copy next	Copiar siguiente
+Скопировать	Copy	Copiar
+Открепить	Unpin	Desfijar
+Закрепить	Pin	Fijar
+В очередь	Add to queue	Añadir a la cola
+Удалить	Delete	Eliminar
+из	of	de
+Завершение…	Finishing…	Finalizando…
+Прошло	Elapsed	Tiempo transcurrido
+Осталось	Remaining	Tiempo restante
+с	s	s
+Пиксели	Pixels	Píxeles
+Проценты	Percent	Porcentaje
+Качество JPEG	JPEG quality	Calidad JPEG
+Качество JPEG, 1–100	JPEG quality, 1–100	Calidad JPEG, 1–100
+Ширина x высота + x + y	Width x height + x + y	Ancho x alto + x + y
+Цвет HEX	HEX color	Color HEX
+Цвет HEX без #	HEX color without #	Color HEX sin #
+Время, сек.	Time, seconds	Tiempo en segundos
+Время в секундах	Time in seconds	Tiempo en segundos
+Ширина:высота:x:y	Width:height:x:y	Ancho:alto:x:y
+Начало и длина, сек.	Start and duration, seconds	Inicio y duración en segundos
+Начало и длительность	Start and duration	Inicio y duración
+Начало и длительность в секундах	Start and duration in seconds	Inicio y duración en segundos
+Длина части, сек.	Segment length, seconds	Duración del segmento en segundos
+Длина части в секундах	Segment length in seconds	Duración del segmento en segundos
+Размер, МБ	Size, MB	Tamaño en MB
+Страницы, например 1,3-5	Pages, e.g. 1,3-5	Páginas, p. ej. 1,3-5
+Номера через запятую в нужном порядке	Page numbers in order, separated by commas	Números en orden, separados por comas
+Масштаб, %	Scale, %	Escala, %
+Скопировано	Copied	Copiado
+Обработка прервана	Processing interrupted	Procesamiento interrumpido
+Перетащите файлы сюда	Drop files here	Arrastra archivos aquí
+Фото, видео, аудио, PDF и документы	Photos, video, audio, PDFs and documents	Fotos, vídeo, audio, PDF y documentos
+Выполнить	Run	Ejecutar
+Показать папку	Show folder	Mostrar carpeta
+Команда не выполнена	Command failed	Error al ejecutar el comando
+Ошибка обработки	Processing failed	Error de procesamiento
+Ошибка записи	Write failed	Error de escritura
+Ошибка кодирования	Encoding failed	Error de codificación
+Ошибка сборки	Build failed	Error de compilación
+Ошибка чтения страницы	Could not read the page	No se pudo leer la página
+Для PDF используйте до 32 символов ASCII (латиница, цифры, знаки).	Use up to 32 ASCII characters for the PDF password.	Usa hasta 32 caracteres ASCII en la contraseña del PDF.
+PDF не сохранён	Could not save PDF	No se pudo guardar el PDF
+LibreOffice не смог преобразовать файл	LibreOffice could not convert the file	LibreOffice no pudo convertir el archivo
+Не удалось прочитать изображение	Could not read the image	No se pudo leer la imagen
+Не удаётся открыть PDF	Could not open PDF	No se pudo abrir el PDF
+Неверное число	Invalid number	Número no válido
+Неверный номер страницы	Invalid page number	Número de página no válido
+Неизвестная операция	Unknown operation	Operación desconocida
+Нельзя вложить папку в себя	Cannot move a folder into itself	No se puede mover una carpeta dentro de sí misma
+Нет длительности	Duration unavailable	Duración no disponible
+Нет идентификатора приложения	Missing app identifier	Falta el identificador de aplicación
+Нет изменений	No changes	Sin cambios
+Нет имени	Missing name	Falta el nombre
+Нет папки	Missing folder	Falta la carpeta
+Нет результата	No output	Sin resultados
+Нет файлов для сортировки	No files to sort	No hay archivos para organizar
+Ничего не найдено	Nothing found	No se encontró nada
+Номера страниц через запятую	Separate page numbers with commas	Separa los números de página con comas
+Нужны файлы и пустой каталог	Select files and an empty directory	Selecciona archivos y una carpeta vacía
+Объект не найден	No subject detected	No se detectó ningún objeto
+Проверьте параметры	Check the settings	Comprueba los ajustes
+Путь профиля Office	Office profile path	Ruta del perfil de Office
+Совпадающие имена в архиве	Duplicate names in the archive	Nombres duplicados en el archivo
+Требуется правильный пароль	Enter the correct password	Introduce la contraseña correcta
+Уберите звук у всех клипов или выберите клипы со звуком	Use clips that all have audio or all have no audio	Usa clips todos con audio o todos sin audio
+Формат не поддерживается	Unsupported format	Formato no compatible

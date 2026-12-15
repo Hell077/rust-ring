@@ -48,28 +48,30 @@ let engine = Bundle.main.executableURL!.deletingLastPathComponent().appendingPat
   p.waitUntilExit()
   let s = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
   if p.terminationStatus != 0 {
-    throw Failure(s.isEmpty ? "Команда не выполнена" : String(s.suffix(700)))
+    let message =
+      s.hasPrefix("Error: \"") && s.hasSuffix("\"") ? String(s.dropFirst(8).dropLast()) : s
+    throw Failure(message.isEmpty ? "Команда не выполнена" : String(message.suffix(700)))
   }
   return s
 }
 func alert(_ title: String, _ note: String = "", _ buttons: [String] = ["OK"]) -> Int {
   NSApp.activate(ignoringOtherApps: true)
   let box = NSAlert()
-  box.messageText = title
-  box.informativeText = note
-  for b in buttons { box.addButton(withTitle: b) }
+  box.messageText = tr(title)
+  box.informativeText = tr(note)
+  for b in buttons { box.addButton(withTitle: tr(b)) }
   return box.runModal().rawValue - 1000
 }
 func input(_ title: String, _ value: String = "", secret: Bool = false) -> String? {
   NSApp.activate(ignoringOtherApps: true)
   let box = NSAlert()
-  box.messageText = title
+  box.messageText = tr(title)
   let field: NSTextField = secret ? NSSecureTextField() : NSTextField()
   field.frame = NSRect(x: 0, y: 0, width: 320, height: 26)
   field.stringValue = value
   box.accessoryView = field
-  box.addButton(withTitle: "Продолжить")
-  box.addButton(withTitle: "Отмена")
+  box.addButton(withTitle: tr("Продолжить"))
+  box.addButton(withTitle: tr("Отмена"))
   box.window.initialFirstResponder = field
   return box.runModal() == .alertFirstButtonReturn ? field.stringValue : nil
 }
@@ -105,7 +107,7 @@ final class Action: NSMenuItem {
   let block: () -> Void
   init(_ text: String, _ f: @escaping () -> Void) {
     block = f
-    super.init(title: text, action: #selector(runAction), keyEquivalent: "")
+    super.init(title: tr(text), action: #selector(runAction), keyEquivalent: "")
     target = self
   }
   required init(coder: NSCoder) { fatalError() }
@@ -187,8 +189,10 @@ final class Wheel: NSView {
     hub.fill()
     NSColor.white.withAlphaComponent(0.2).setStroke()
     hub.stroke()
-    label(hover < 0 ? title : rows[hover][0], NSPoint(x: radius, y: radius + 10), 13, accent, 114)
-    label(hover < 0 ? detail : "Выбрать", NSPoint(x: radius, y: radius - 10), 11, .lightGray, 108)
+    label(
+      tr(hover < 0 ? title : rows[hover][0]), NSPoint(x: radius, y: radius + 10), 13, accent, 114)
+    label(
+      hover < 0 ? detail : tr("Выбрать"), NSPoint(x: radius, y: radius - 10), 11, .lightGray, 108)
     for (i, row) in rows.enumerated() {
       let angle = CGFloat.pi / 2 - CGFloat(i) * step
       let pos = point(angle, 124)
@@ -226,7 +230,7 @@ final class Wheel: NSView {
         )
       }
       if style != 4 {
-        label(row[0], NSPoint(x: pos.x, y: pos.y - 15), row[0].count > 10 ? 9 : 11, ink, 87)
+        label(tr(row[0]), NSPoint(x: pos.x, y: pos.y - 15), tr(row[0]).count > 10 ? 9 : 11, ink, 87)
       }
     }
   }
@@ -317,7 +321,8 @@ final class App: NSObject, NSApplicationDelegate {
       dragging = drag
       wheel.title = lines[0]
       wheel.detail =
-        f.isEmpty ? "Rust Ring" : f.count > 1 ? "\(f.count) объектов" : f[0].lastPathComponent
+        f.isEmpty
+        ? "Rust Ring" : f.count > 1 ? tr("Файлов") + ": \(f.count)" : f[0].lastPathComponent
       wheel.rows = lines.dropFirst().map { $0.components(separatedBy: "|") }
       wheel.hover = -1
       wheel.needsDisplay = true
@@ -351,6 +356,20 @@ final class App: NSObject, NSApplicationDelegate {
     m.addItem(Action("Полка") { self.perform("Полка", []) })
     m.addItem(Action("Отменить изменения файлов") { self.rollback() })
     m.addItem(.separator())
+    let settings = NSMenu()
+    let languages = NSMenu()
+    for (code, label) in RingLanguage.choices {
+      let entry = Action(label) {
+        defaults.set(code, forKey: "language")
+        self.wheel.needsDisplay = true
+        if self.shelf?.isVisible == true { self.showShelf() }
+        self.menu()
+      }
+      if code == RingLanguage.choice { entry.state = .on }
+      languages.addItem(entry)
+    }
+    settings.addItem(withTitle: tr("Язык"), action: nil, keyEquivalent: "").submenu = languages
+    m.addItem(withTitle: tr("Настройки"), action: nil, keyEquivalent: "").submenu = settings
     for (key, name, choices) in [
       ("style", "Вид", styles), ("accent", "Цвет", ["Лайм", "Янтарь", "Лёд", "Белый", "Розовый"]),
       ("material", "Плотность", ["Матовая", "Прозрачная", "Сплошная"]),
@@ -364,7 +383,7 @@ final class App: NSObject, NSApplicationDelegate {
         if defaults.integer(forKey: key) == i { op.state = .on }
         sub.addItem(op)
       }
-      m.addItem(withTitle: name, action: nil, keyEquivalent: "").submenu = sub
+      m.addItem(withTitle: tr(name), action: nil, keyEquivalent: "").submenu = sub
     }
     let hist = Action("История буфера в памяти") {
       self.last = NSPasteboard.general.changeCount
@@ -462,7 +481,7 @@ final class App: NSObject, NSApplicationDelegate {
       case "Сведения":
         _ = alert(
           f[0].lastPathComponent,
-          try call("/usr/bin/stat", ["-f", "%N · %z байт · %Sm"] + f.map { $0.path }))
+          try call("/usr/bin/stat", ["-f", "%N · %z " + tr("байт") + " · %Sm"] + f.map { $0.path }))
       case "Терминал":
         try call(
           "/usr/bin/open",
@@ -505,7 +524,7 @@ final class App: NSObject, NSApplicationDelegate {
     let p = NSPanel(
       contentRect: NSRect(x: 0, y: 0, width: 320, height: 320),
       styleMask: [.titled, .closable, .resizable, .utilityWindow], backing: .buffered, defer: false)
-    p.title = "Полка · Rust Ring"
+    p.title = tr("Полка") + " · Rust Ring"
     p.level = .floating
     p.hidesOnDeactivate = false
     p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -526,7 +545,7 @@ final class App: NSObject, NSApplicationDelegate {
       stack.addArrangedSubview(line)
     }
     for (name, action) in [("Добавить…", #selector(addShelf)), ("Очистить", #selector(clearShelf))]
-    { stack.addArrangedSubview(NSButton(title: name, target: self, action: action)) }
+    { stack.addArrangedSubview(NSButton(title: tr(name), target: self, action: action)) }
     stack.setFrameSize(stack.fittingSize)
     scroll.documentView = stack
     p.contentView?.addSubview(scroll)
@@ -551,16 +570,16 @@ final class App: NSObject, NSApplicationDelegate {
         separatedBy: "\n")
       guard types.count == list.count else { throw Failure("Нет файлов для сортировки") }
       for (index, u) in list.enumerated() {
-        let type = types[index]
+        let type = tr(types[index])
         let folder = dir.appendingPathComponent(type)
         if (try? folder.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == true {
-          throw Failure("Ссылка: " + folder.path)
+          throw Failure(tr("Ссылка") + ": " + folder.path)
         }
         plan.append((u, folder.appendingPathComponent(u.lastPathComponent)))
       }
       guard !plan.isEmpty,
         alert(
-          "Разобрать файлы (\(plan.count))?",
+          tr("Разобрать файлы (%@)?").replacingOccurrences(of: "%@", with: String(plan.count)),
           plan.prefix(12).map {
             $0.0.lastPathComponent + " → " + $0.1.deletingLastPathComponent().lastPathComponent
           }.joined(separator: "\n"), ["Разобрать", "Отмена"]) == 0
@@ -597,7 +616,9 @@ final class App: NSObject, NSApplicationDelegate {
         undo.append((dest, source))
       }
     }
-    if alert("Готово · \(undo.count)", "", ["OK", "Отменить изменения"]) == 1 { rollback() }
+    if alert(tr("Готово") + " · \(undo.count)", "", ["OK", "Отменить изменения"]) == 1 {
+      rollback()
+    }
   }
   func rollback() {
     if undo.isEmpty {
@@ -653,7 +674,8 @@ final class App: NSObject, NSApplicationDelegate {
       do {
         let batches = group ? [f] : f.map({ [$0] })
         for (index, batch) in batches.enumerated() {
-          let name = batch.count > 1 ? "Файлов: \(batch.count)" : batch[0].lastPathComponent
+          let name =
+            batch.count > 1 ? tr("Файлов") + ": \(batch.count)" : batch[0].lastPathComponent
           let report: (Double) -> Void = { display.update(name, index, batches.count, $0) }
           report(0)
           let dir = root.appendingPathComponent(UUID().uuidString)
@@ -687,11 +709,12 @@ final class App: NSObject, NSApplicationDelegate {
           let size = ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
           let warning =
             a == "Скрыть лица и текст"
-            ? "\nПроверьте маску перед отправкой. Распознавание может ошибаться." : ""
+            ? "\n" + tr("Проверьте маску перед отправкой. Распознавание может ошибаться.") : ""
           var choice = 2
           while choice == 2 {
             choice = alert(
-              a + " · " + size, "Файлов: \(ready.count). Сохранить рядом с оригиналами?" + warning,
+              tr(a) + " · " + size,
+              tr("Файлов") + ": \(ready.count). " + tr("Сохранить рядом с оригиналами?") + warning,
               ["Сохранить", "Отмена", "Просмотр"])
             if choice == 2 { _ = try? call("/usr/bin/qlmanage", ["-p"] + ready.map { $0.0.path }) }
           }
