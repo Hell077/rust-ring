@@ -106,6 +106,6 @@ extension App {
       actions.addItem(Action("Удалить") { self.history.removeAll { $0 == clip } })
       m.addItem(withTitle: label, action: nil, keyEquivalent: "").submenu = actions
     }
-    m.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+    popup(m)
   }
 }

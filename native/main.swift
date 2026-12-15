@@ -104,6 +104,7 @@ func urls(_ pb: NSPasteboard) -> [URL] {
   pb.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
 }
 final class Action: NSMenuItem {
+  var beforeAction: (() -> Void)?
   let block: () -> Void
   init(_ text: String, _ f: @escaping () -> Void) {
     block = f
@@ -111,7 +112,10 @@ final class Action: NSMenuItem {
     target = self
   }
   required init(coder: NSCoder) { fatalError() }
-  @objc func runAction() { block() }
+  @objc func runAction() {
+    beforeAction?()
+    block()
+  }
 }
 let accents: [NSColor] = [
   NSColor(red: 0.72, green: 0.97, blue: 0.53, alpha: 1), .systemOrange, .systemCyan, .white,
@@ -129,6 +133,35 @@ let icons = [
   "Страницы": "doc.on.doc", "Экспорт": "square.and.arrow.up", "Защита": "lock",
   "Подписать": "signature", "Сжать PDF": "arrow.down.doc", "Документ": "doc", "Удаление": "trash",
 ]
+// A global mouse monitor cannot consume clicks sent to another application.
+// Keep a hit-testable panel below the wheel on each display until mouse-up.
+final class MenuShield: NSPanel {
+  var dismiss: (() -> Void)?
+  init(screen: NSScreen) {
+    super.init(
+      contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel],
+      backing: .buffered, defer: false)
+    level = NSWindow.Level(rawValue: NSWindow.Level.popUpMenu.rawValue - 1)
+    animationBehavior = .none
+    collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
+    hidesOnDeactivate = false
+    hasShadow = false
+    ignoresMouseEvents = false
+    isOpaque = false
+    // A completely clear surface lets the window server pass clicks through.
+    backgroundColor = NSColor.black.withAlphaComponent(0.025)
+    setFrame(screen.frame, display: false)
+  }
+  override func sendEvent(_ event: NSEvent) {
+    switch event.type {
+    case .leftMouseUp, .rightMouseUp, .otherMouseUp: dismiss?()
+    case .leftMouseDown, .rightMouseDown, .otherMouseDown,
+      .leftMouseDragged, .rightMouseDragged, .otherMouseDragged, .scrollWheel:
+      break
+    default: super.sendEvent(event)
+    }
+  }
+}
 final class Wheel: NSView {
   var rows = [[String]](), title = "", detail = "", hover = -1
   var callback: ((Int) -> Void)?
@@ -156,9 +189,15 @@ final class Wheel: NSView {
       needsDisplay = true
     }
   }
-  override func mouseDown(with event: NSEvent) {
+  override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+  override func mouseDown(with event: NSEvent) {}
+  override func mouseUp(with event: NSEvent) {
     callback?(hit(convert(event.locationInWindow, from: nil)))
   }
+  override func rightMouseDown(with event: NSEvent) {}
+  override func rightMouseUp(with event: NSEvent) { callback?(-1) }
+  override func otherMouseDown(with event: NSEvent) {}
+  override func otherMouseUp(with event: NSEvent) { callback?(-1) }
   override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { .copy }
   override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
     track()
@@ -245,7 +284,52 @@ final class App: NSObject, NSApplicationDelegate {
   var history = [Clip](), queue = [Clip](), last = NSPasteboard.general.changeCount
   var awake: Process?, shelf: NSPanel?, undo = [(URL, URL?)]()
   var front: NSRunningApplication?
-  var monitor: Any?
+  private(set) var shields = [MenuShield]()
+  private var presentation = 0
+  private weak var trackingMenu: NSMenu?
+  private func coverDisplays() {
+    guard shields.isEmpty else { return }
+    shields = NSScreen.screens.map { screen in
+      let shield = MenuShield(screen: screen)
+      shield.dismiss = { [weak self] in self?.dismissMenu() }
+      shield.orderFrontRegardless()
+      return shield
+    }
+  }
+  @objc func dismissMenu() {
+    presentation += 1
+    dragging = false
+    trackingMenu?.cancelTracking()
+    trackingMenu = nil
+    panel.orderOut(nil)
+    for shield in shields {
+      shield.ignoresMouseEvents = true
+      shield.orderOut(nil)
+    }
+    shields.removeAll()
+  }
+  func popup(_ menu: NSMenu) {
+    coverDisplays()
+    trackingMenu = menu
+    // Release the shields before opening a file picker, alert or another menu.
+    func prepare(_ menu: NSMenu) {
+      for item in menu.items {
+        if let child = item.submenu { prepare(child) }
+        (item as? Action)?.beforeAction = { [weak self] in
+          self?.trackingMenu = nil
+          self?.dismissMenu()
+        }
+      }
+    }
+    prepare(menu)
+    let token = presentation
+    menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+    if token == presentation {
+      trackingMenu = nil
+      // A native menu can cancel on mouse-down. Keep its backdrop until release.
+      if NSEvent.pressedMouseButtons == 0 { dismissMenu() }
+    }
+  }
   var shelfFiles: [URL] {
     get { (defaults.stringArray(forKey: "shelf") ?? []).map { URL(fileURLWithPath: $0) } }
     set { defaults.set(newValue.map { $0.path }, forKey: "shelf") }
@@ -257,13 +341,19 @@ final class App: NSObject, NSApplicationDelegate {
     panel.isOpaque = false
     panel.backgroundColor = .clear
     panel.level = .popUpMenu
+    panel.animationBehavior = .none
+    panel.hidesOnDeactivate = false
+    panel.ignoresMouseEvents = false
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
     panel.contentView = wheel
     wheel.registerForDraggedTypes([.fileURL])
     wheel.callback = { [weak self] n in self?.select(n) }
-    monitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) {
-      [weak self] _ in self?.panel.orderOut(nil)
-    }
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(screenChanged(_:)),
+      name: NSApplication.didChangeScreenParametersNotification, object: nil)
+    NSWorkspace.shared.notificationCenter.addObserver(
+      self, selector: #selector(screenChanged(_:)),
+      name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
     menu()
     Timer.scheduledTimer(withTimeInterval: 0.045, repeats: true) { [weak self] _ in self?.tick() }
     if CommandLine.arguments.contains("--smoke") {
@@ -278,24 +368,34 @@ final class App: NSObject, NSApplicationDelegate {
     }
   }
   func application(_ sender: NSApplication, open urls: [URL]) { show(urls) }
+  @objc func screenChanged(_ notification: Notification) {
+    if !shields.isEmpty { dismissMenu() }
+  }
   func applicationWillTerminate(_ notification: Notification) {
+    dismissMenu()
     if awake?.isRunning == true { awake?.terminate() }
   }
   func tick() {
+    if !shields.isEmpty && !panel.isVisible && trackingMenu == nil
+      && NSEvent.pressedMouseButtons == 0
+    {
+      dismissMenu()
+    }
     if panel.isVisible {
       wheel.track()
-      if CGEventSource.keyState(.combinedSessionState, key: 53) { panel.orderOut(nil) }
+      if CGEventSource.keyState(.combinedSessionState, key: 53) { dismissMenu() }
       if dragging && NSEvent.pressedMouseButtons & 1 == 0 {
         dragging = false
+        let token = presentation
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
-          if self.panel.isVisible { self.panel.orderOut(nil) }
+          if token == self.presentation && self.panel.isVisible { self.dismissMenu() }
         }
       }
     }
     let flags = NSEvent.modifierFlags
     let drag = NSEvent.pressedMouseButtons & 1 == 1
     let hot = flags.contains(.option) && (drag || flags.contains(.command))
-    if hot && !previous && !busy {
+    if hot && !previous && !busy && shields.isEmpty {
       let f = drag ? urls(NSPasteboard(name: .drag)) : []
       if drag && f.isEmpty { return }
       show(f, drag)
@@ -332,22 +432,28 @@ final class App: NSObject, NSApplicationDelegate {
         NSPoint(
           x: min(max(b.minX, p.x - 180), b.maxX - 360), y: min(max(b.minY, p.y - 180), b.maxY - 360)
         ))
+      presentation += 1
+      coverDisplays()
       panel.orderFrontRegardless()
     } catch { _ = alert(error.localizedDescription) }
   }
   func select(_ n: Int) {
     panel.orderOut(nil)
     dragging = false
-    guard n >= 0 else { return }
+    guard wheel.rows.indices.contains(n) else {
+      dismissMenu()
+      return
+    }
     let row = wheel.rows[n]
     let f = files
     if row.count == 1 {
+      if row[0] != "Буфер" { dismissMenu() }
       perform(row[0], f)
       return
     }
     let m = NSMenu()
     for s in row.dropFirst() { m.addItem(Action(s) { self.perform(s, f) }) }
-    m.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+    popup(m)
   }
   func menu() {
     let m = NSMenu()
